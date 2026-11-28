@@ -288,3 +288,6 @@ CTRL_REG |= 0x1;  // TX_START
 **해결**
 - Control Unit의 IL_TYPE 제어 로직에서 dre = 1'b1 출력 위치를 WB 단계에서 MEMORY 단계로 수정
 - MEMORY 단계 진입 즉시 APB Master로 Read 요청(dre = 1)이 전달되어 IDLE → SETUP → ACCESS 동작 후 ready = 1이 반환되었고, 정상적으로 WB 단계로 전이되어 Load 명령어가 완료됨을 검증함
+
+**고찰**
+- 신호 하나의 발생 시점 착오가 전체 시스템의 데드락으로 이어지고 디버깅에 많은 시간이 소요되는 것을 겪으면서, RTL 코딩 전에 반드시 타이밍 다이어그램과 FSM 및 ASM 차트를 통해 모든 제어 신호와 상태 전이 조건의 흐름을 먼저 시각화하고 문서화하는 것의 중요성을 배움
