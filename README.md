@@ -277,13 +277,14 @@ CTRL_REG |= 0x1;  // TX_START
 ### Multi Cycle FSM이 MEMORY 단계에서 멈추는 문제
 
 **문제**
-MEMORY 상태에서 FSM이 다음 단계로 진행되지 않음.
-`dwe`, `dre`, `ready` 신호가 모두 0 → CPU가 무한 대기 상태에 빠짐
+- Load 명령어 실행 도중 CPU Control Unit의 FSM이 MEMORY 상태에서 멈추고 다음 단계(WB)로 진행되지 않음.
+- 시뮬레이션 파형 확인 결과 dwe, dre, ready 신호가 모두 0인 상태로 CPU가 무한 대기(Deadlock)에 빠짐
 
 **원인**
-APB Master의 `ready` 신호가 CPU로 피드백되지 않아
-Multi Cycle FSM이 `MEMORY → WB` 전이 조건을 충족하지 못함
+- CPU가 MEMORY 상태에서 WB 상태로 넘어가려면 APB Master로부터 ready = 1 응답을 받아야 함 (if (ready) n_state = WB;)
+- 하지만 APB Master에게 Read 트랜잭션을 요청하는 dre(Data Read Enable) 신호를 MEMORY 단계가 아닌 WB 단계에서 1로 출력하도록 잘못 설계함
+- 그 결과 MEMORY 단계에서 dre = 0이 유지되어 APB Master가 IDLE 상태에서 동작을 시작하지 못했고, ready 신호도 영원히 0으로 남아 상태 전이가 불가능해짐
 
 **해결**
-APB Master MUX의 `ready` 출력을 CPU `ready` 입력에 연결
-`ready = 1` 응답 확인 후 정상적으로 WB 단계로 전이
+- Control Unit의 IL_TYPE 제어 로직에서 dre = 1'b1 출력 위치를 WB 단계에서 MEMORY 단계로 수정
+- MEMORY 단계 진입 즉시 APB Master로 Read 요청(dre = 1)이 전달되어 IDLE → SETUP → ACCESS 동작 후 ready = 1이 반환되었고, 정상적으로 WB 단계로 전이되어 Load 명령어가 완료됨을 검증함
