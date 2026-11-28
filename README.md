@@ -281,7 +281,7 @@ CTRL_REG |= 0x1;  // TX_START
 - 시뮬레이션 파형 확인 결과 dwe, dre, ready 신호가 모두 0인 상태로 CPU가 무한 대기(Deadlock)에 빠짐
 
 **원인**
-- CPU가 MEMORY 상태에서 WB 상태로 넘어가려면 APB Master로부터 ready = 1 응답을 받아야 함 (if (ready) n_state = WB;)
+- CPU가 MEMORY 상태에서 WB 상태로 넘어가려면 APB Master로부터 ready = 1 응답을 받아야 함
 - 하지만 APB Master에게 Read 트랜잭션을 요청하는 dre(Data Read Enable) 신호를 MEMORY 단계가 아닌 WB 단계에서 1로 출력하도록 잘못 설계함
 - 그 결과 MEMORY 단계에서 dre = 0이 유지되어 APB Master가 IDLE 상태에서 동작을 시작하지 못했고, ready 신호도 영원히 0으로 남아 상태 전이가 불가능해짐
 
